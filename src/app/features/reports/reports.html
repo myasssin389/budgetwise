@@ -1,0 +1,102 @@
+<app-page-header title="Reports" subtitle="Understand how your money moves over time.">
+  <button type="button" class="btn btn-primary" (click)="export()"><i class="pi pi-download"></i>Export report</button>
+</app-page-header>
+
+<div class="reports-toolbar">
+  <div class="tabs" role="tablist" aria-label="Reports">
+    <button type="button" class="tab" role="tab" [class.active]="tab() === 'cashflow'" [attr.aria-selected]="tab() === 'cashflow'" (click)="tab.set('cashflow')">Income vs. Expenses</button>
+    <button type="button" class="tab" role="tab" [class.active]="tab() === 'variance'" [attr.aria-selected]="tab() === 'variance'" (click)="tab.set('variance')">Budget Variance</button>
+    <button type="button" class="tab" role="tab" [class.active]="tab() === 'savings'" [attr.aria-selected]="tab() === 'savings'" (click)="tab.set('savings')">Savings Progress</button>
+  </div>
+  <div class="reports-ranges">
+    <div class="icon-select period-select">
+      <i class="pi pi-calendar"></i>
+      <p-select [options]="endOptions()" [ngModel]="endMonth()" (ngModelChange)="setEnd($event)" appendTo="body" panelStyleClass="select-overlay" aria-label="Months up to" />
+    </div>
+    <div class="icon-select">
+      <i class="pi pi-filter-slash"></i>
+      <p-select [options]="rangeOptions()" optionLabel="label" optionValue="value" [ngModel]="rangeIndex()" (ngModelChange)="setRange($event)" appendTo="body" panelStyleClass="select-overlay" aria-label="Report range" />
+    </div>
+  </div>
+</div>
+
+@switch (tab()) {
+  @case ('cashflow') {
+    <section class="panel report-chart" aria-label="Income vs. expenses chart">
+      <div class="panel-heading">
+        <div><h2>Income vs. Expenses</h2><p>Monthly cash flow in USD</p></div>
+      </div>
+      <div class="chart-box"><p-chart type="bar" [data]="cashFlowData()" [options]="cashFlowOptions()" /></div>
+    </section>
+    <section class="table-card" aria-label="Monthly cash flow">
+      <div class="table-scroll">
+        <table>
+          <thead><tr><th scope="col">Month</th><th scope="col">Income</th><th scope="col">Expenses</th><th scope="col">Net cash flow</th></tr></thead>
+          <tbody>
+            @for (row of cashFlowRows(); track row.month) {
+              <tr>
+                <td>{{ row.label }}</td>
+                <td class="amount text-teal">{{ signedMoney(row.income) }}</td>
+                <td class="amount text-red">{{ signedMoney(-row.expenses) }}</td>
+                <td class="amount {{ row.net < 0 ? 'text-red' : 'text-teal' }}">{{ signedMoney(row.net) }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+      <app-table-footer [page]="page()" [total]="cashFlowRows().length" [pageSize]="PAGE_SIZE" (pageChange)="setPage($event)" />
+    </section>
+  }
+  @case ('variance') {
+    <section class="panel report-chart" aria-label="Budget variance chart">
+      <div class="panel-heading">
+        <div><h2>Budget variance</h2><p>Planned limits compared with actual spending</p></div>
+      </div>
+      <div class="chart-box"><p-chart type="bar" [data]="varianceData()" [options]="varianceOptions()" /></div>
+    </section>
+    <section class="table-card" aria-label="Budget variance">
+      <div class="table-scroll">
+        <table>
+          <thead><tr><th scope="col">Category</th><th scope="col">Budget</th><th scope="col">Actual</th><th scope="col">Remaining</th></tr></thead>
+          <tbody>
+            @for (row of varianceRows(); track row.category) {
+              <tr>
+                <td>{{ row.category }}</td>
+                <td class="amount">{{ money(row.limit) }}</td>
+                <td class="amount">{{ money(row.spent) }}</td>
+                <td class="amount {{ row.remaining < 0 ? 'text-red' : '' }}">{{ row.remaining < 0 ? signedMoney(row.remaining) : money(row.remaining) }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+      <app-table-footer [page]="page()" [total]="varianceRows().length" [pageSize]="PAGE_SIZE" (pageChange)="setPage($event)" />
+    </section>
+  }
+  @case ('savings') {
+    <section class="panel report-chart" aria-label="Savings progress chart">
+      <div class="panel-heading">
+        <div><h2>Savings progress</h2><p>Income left over after expenses, by month</p></div>
+      </div>
+      <div class="chart-box"><p-chart type="bar" [data]="savingsData()" [options]="savingsOptions()" /></div>
+    </section>
+    <section class="table-card" aria-label="Savings progress">
+      <div class="table-scroll">
+        <table>
+          <thead><tr><th scope="col">Goal</th><th scope="col">Saved</th><th scope="col">Target</th><th scope="col">Progress</th></tr></thead>
+          <tbody>
+            @for (goal of savingsRows(); track goal.id) {
+              <tr>
+                <td>{{ goal.title }}</td>
+                <td class="amount">{{ money(goal.saved) }}</td>
+                <td class="amount">{{ money(goal.target) }}</td>
+                <td class="amount">{{ goal.pct }}%</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+      <app-table-footer [page]="page()" [total]="savingsRows().length" [pageSize]="PAGE_SIZE" (pageChange)="setPage($event)" />
+    </section>
+  }
+}

@@ -1,0 +1,39 @@
+<div class="auth">
+  <aside class="auth-aside">
+    <a class="brand" routerLink="/login">
+      <span class="brand-mark"><i class="pi pi-chart-line"></i></span>
+      <span>BudgetWise</span>
+    </a>
+
+    <div class="auth-pitch">
+      <div class="auth-eyebrow">Personal finance, simplified</div>
+      <h1>Make more of<br />your money.</h1>
+      <p>See what you spend, make a plan for what’s left, and save for what matters.</p>
+    </div>
+
+    <div class="snapshot" aria-label="Monthly snapshot">
+      <div class="snapshot-head"><span>Monthly snapshot</span><span>{{ snapshot.month | uppercase }}</span></div>
+      <div class="snapshot-body">
+        <div class="snapshot-balance">
+          <span>Available balance</span>
+          <strong>{{ money(snapshot.balance) }}</strong>
+        </div>
+        <svg class="snapshot-chart" viewBox="0 0 200 64" aria-hidden="true">
+          <path class="snapshot-area" d="M0 56 L30 44 L58 50 L86 32 L112 38 L140 22 L168 12 L200 2 L200 64 L0 64 Z" />
+          <path class="snapshot-line" d="M0 56 L30 44 L58 50 L86 32 L112 38 L140 22 L168 12 L200 2" />
+        </svg>
+      </div>
+      <div class="snapshot-tiles">
+        <div><span>Income</span><b>{{ money(snapshot.income) }}</b></div>
+        <div><span>Expenses</span><b>{{ money(snapshot.expenses) }}</b></div>
+      </div>
+    </div>
+
+    <div class="auth-foot">BUDGETWISE&nbsp; / &nbsp;PERSONAL FINANCE</div>
+  </aside>
+
+  <main class="auth-main">
+    <router-outlet />
+    <p-toast position="top-right" styleClass="app-toast" />
+  </main>
+</div>

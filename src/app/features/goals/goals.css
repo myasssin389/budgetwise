@@ -1,0 +1,22 @@
+.goal-card { padding: 16px; display: flex; flex-direction: column; gap: 14px; min-height: 244px; }
+.goal-head { display: flex; align-items: center; gap: 10px; }
+.goal-title { flex: 1; min-width: 0; }
+.goal-title h3 { font-size: 16px; font-weight: 750; letter-spacing: -.2px; }
+.goal-title p { font-size: 11.5px; color: var(--muted); margin-top: 4px; }
+
+.ring-wrap { position: relative; width: 80px; height: 80px; flex: 0 0 auto; }
+.goal-ring { width: 100%; height: 100%; transform: rotate(-90deg); }
+.goal-ring circle { fill: none; stroke-width: 7; }
+.ring-track { stroke: var(--track); }
+.ring-value { stroke: var(--ring, #168b7b); stroke-dashoffset: 0; }
+.ring-value.tone-teal { --ring: #168b7b; }
+.ring-value.tone-blue { --ring: #5b6fd1; }
+.ring-value.tone-amber { --ring: #b5721f; }
+.ring-wrap b { position: absolute; inset: 0; display: grid; place-items: center; font-size: 14px; font-weight: 750; }
+
+.goal-figures { display: flex; justify-content: space-between; gap: 12px; margin: 0; padding-top: 12px; border-top: 1px solid var(--line-soft); }
+.goal-figures div { display: grid; gap: 3px; }
+.goal-figures .align-right { text-align: right; }
+.goal-figures dt { font-size: 10px; font-weight: 700; letter-spacing: .5px; text-transform: uppercase; color: var(--muted); }
+.goal-figures dd { margin: 0; font-size: 17px; font-weight: 750; letter-spacing: -.3px; }
+.goal-card .btn { align-self: flex-start; }

@@ -1,0 +1,72 @@
+<app-page-header title="Expenses" subtitle="Find, categorize, and manage your spending.">
+  <button type="button" class="btn btn-primary" (click)="editor.set(null)"><i class="pi pi-plus"></i>Add expense</button>
+</app-page-header>
+
+<section class="stat-grid" aria-label="Expense summary">
+  <app-stat-card label="Month to date" [value]="money(stats().total)" hintTone="text-red" [hint]="monthCompact(store.activeMonth())" icon="pi pi-shopping-cart" tone="red" />
+  <app-stat-card label="Recurring expenses" [value]="money(stats().recurring)" [hint]="stats().recurringCount + ' active recurring items'" icon="pi pi-calendar" />
+  <app-stat-card label="Largest category" [value]="stats().largest || '—'" [hint]="stats().largestShare + ' of total spending'" icon="pi pi-home" />
+</section>
+
+<div class="filter-bar">
+  <div class="search-field">
+    <i class="pi pi-search"></i>
+    <input pInputText type="text" placeholder="Search expenses" aria-label="Search expenses" [ngModel]="search()" (ngModelChange)="setSearch($event)" />
+  </div>
+  <p-select [options]="categoryOptions()" [ngModel]="category()" (ngModelChange)="setCategory($event)" appendTo="body" panelStyleClass="select-overlay" aria-label="Filter by category" />
+  <div class="icon-select">
+    <i class="pi pi-calendar"></i>
+    <p-select [options]="monthOptions()" [ngModel]="store.activeMonth()" (ngModelChange)="setMonth($event)" appendTo="body" panelStyleClass="select-overlay" aria-label="Month" />
+  </div>
+</div>
+
+<section class="table-card" aria-label="Expenses">
+  @if (paged().length) {
+    <div class="table-scroll">
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">Expense</th>
+            <th scope="col">Category</th>
+            <th scope="col">Date</th>
+            <th scope="col">Frequency</th>
+            <th scope="col">Amount</th>
+            <th scope="col" class="actions-head">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (expense of paged(); track expense.id) {
+            <tr>
+              <td>{{ expense.name }}</td>
+              <td>{{ expense.category }}</td>
+              <td>{{ parseDate(expense.date) | date: 'MMM d, y' }}</td>
+              <td><span class="pill {{ expense.recurring ? 'pill-blue' : 'pill-grey' }}">{{ expense.recurring ? 'Recurring' : 'One-time' }}</span></td>
+              <td class="amount text-red">{{ signedMoney(-expense.amount) }}</td>
+              <td class="actions">
+                <button type="button" class="icon-btn mint" aria-label="Edit {{ expense.name }}" (click)="editor.set(expense)"><i class="pi pi-pencil"></i></button>
+                <button type="button" class="icon-btn pink" aria-label="Delete {{ expense.name }}" (click)="deleting.set(expense)"><i class="pi pi-trash"></i></button>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+    <app-table-footer [page]="page()" [total]="filtered().length" [pageSize]="PAGE_SIZE" (pageChange)="page.set($event)" />
+  } @else {
+    <div class="empty-state">
+      <span class="icon-badge tone-teal"><i class="pi pi-inbox"></i></span>
+      @if (untouched()) {
+        <h3>No expenses yet</h3>
+        <p>Add an expense to see where your money goes.</p>
+        <button type="button" class="btn btn-primary btn-sm" (click)="editor.set(null)"><i class="pi pi-plus"></i>Add expense</button>
+      } @else {
+        <h3>No expenses found</h3>
+        <p>Try changing your search or filters.</p>
+        <button type="button" class="btn btn-soft btn-sm" (click)="clearFilters()">Clear filters</button>
+      }
+    </div>
+  }
+</section>
+
+<app-expense-dialog [visible]="editor() !== undefined" [expense]="editor() ?? null" [saving]="saving()" [serverError]="saveError()" (closed)="editor.set(undefined)" (saved)="save($event)" />
+<app-delete-expense-dialog [visible]="deleting() !== null" [expense]="deleting()" [saving]="saving()" [serverError]="saveError()" (closed)="deleting.set(null)" (confirmed)="remove()" />

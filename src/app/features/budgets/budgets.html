@@ -1,0 +1,50 @@
+<app-page-header title="Budgets" subtitle="Set monthly limits and see what’s left to spend.">
+  <button type="button" class="btn btn-primary" (click)="creating.set(true)"><i class="pi pi-plus"></i>Create budget</button>
+</app-page-header>
+
+<div class="section-heading">
+  <div>
+    <h2>Monthly budget</h2>
+    <p>{{ monthShort() }} spending across {{ rows().length }} {{ rows().length === 1 ? 'category' : 'categories' }}</p>
+  </div>
+  <div class="month-stepper">
+    <button type="button" class="icon-btn square" aria-label="Previous month" [disabled]="month().index <= 0" (click)="shiftMonth(-1)"><i class="pi pi-chevron-left"></i></button>
+    <div class="icon-select">
+      <i class="pi pi-calendar"></i>
+      <p-select [options]="month().options" [ngModel]="store.activeMonth()" (ngModelChange)="store.setMonth($event)" appendTo="body" panelStyleClass="select-overlay" aria-label="Month" />
+    </div>
+    <button type="button" class="icon-btn square" aria-label="Next month" [disabled]="month().index < 0 || month().index >= month().options.length - 1" (click)="shiftMonth(1)"><i class="pi pi-chevron-right"></i></button>
+  </div>
+</div>
+
+<section class="stat-grid" aria-label="Budget summary">
+  <app-stat-card label="Total budget" [value]="money(stats().total)" [hint]="'Across ' + stats().categories + ' categories'" icon="pi pi-wallet" />
+  <app-stat-card label="Total spent" [value]="money(stats().spent)" [hint]="stats().used + ' of planned spending'" hintTone="text-amber" icon="pi pi-shopping-cart" tone="amber" />
+  <app-stat-card label="Remaining" [value]="money(stats().remaining)" hint="Available across categories" icon="pi pi-arrow-up-right" />
+</section>
+
+<section class="cards-grid" aria-label="Budgets">
+  @for (row of rows(); track row.categoryId) {
+    <article class="panel budget-card">
+      <header class="budget-head">
+        <span class="icon-badge tone-{{ meta(row.category).tone }}"><i class="{{ meta(row.category).icon }}"></i></span>
+        <h3>{{ row.category }}</h3>
+        <span class="pill {{ row.pill }}">{{ row.status }}</span>
+      </header>
+      <div class="budget-amount">
+        <strong>{{ money(row.spent) }}</strong>
+        <span>of {{ money(row.limit) }}</span>
+      </div>
+      <div class="progress-track"><span class="{{ row.bar }}" [style.width.%]="row.used > 100 ? 100 : row.used"></span></div>
+      <footer class="budget-foot">
+        <span class="{{ usedTone(row.status) }}">{{ row.used }}% used</span>
+        <span>{{ row.remaining >= 0 ? money(row.remaining) + ' left' : money(-row.remaining) + ' over' }}</span>
+      </footer>
+    </article>
+  }
+  <article class="panel budget-card budget-card-add">
+    <button type="button" class="btn btn-outline" (click)="creating.set(true)"><i class="pi pi-plus"></i>Create budget</button>
+  </article>
+</section>
+
+<app-budget-dialog [visible]="creating()" [categories]="unbudgeted()" [saving]="saving()" [serverError]="saveError()" (closed)="creating.set(false)" (created)="create($event)" />

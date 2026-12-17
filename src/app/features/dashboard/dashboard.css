@@ -1,0 +1,101 @@
+/* Dashboard-specific layout. Shared kit classes (.panel, .summary-card, .metric-*, .progress-track) live in styles.css. */
+
+/* ---------- Welcome banner ---------- */
+.welcome-banner { height: 118px; border-radius: 12px; background: var(--teal-dark); position: relative; overflow: hidden; display: flex; align-items: center; padding: 20px; color: #fff; }
+.welcome-copy { position: relative; z-index: 1; }
+.eyebrow { font-size: 9px; font-weight: 800; letter-spacing: .35px; color: #a9e3d8; display: flex; align-items: center; gap: 7px; margin-bottom: 8px; }
+.live-dot { width: 6px; height: 6px; border-radius: 50%; background: #72d6c2; }
+.welcome-copy h1 { font-size: 32px; line-height: 1.08; letter-spacing: -.8px; margin: 0 0 6px; font-weight: 750; }
+.welcome-copy p { font-size: 13px; color: #c0d7d2; }
+.narrow-copy { display: none; }
+.banner-chart { position: absolute; right: 112px; top: 12px; width: 47%; height: 112px; opacity: .9; background-image: linear-gradient(to right, rgba(180, 225, 216, .12) 1px, transparent 1px), linear-gradient(to bottom, rgba(180, 225, 216, .12) 1px, transparent 1px); background-size: 80px 100%, 100% 38px; }
+.banner-chart svg { width: 100%; height: 100%; overflow: visible; }
+.banner-area { fill: rgba(76, 190, 169, .19); }
+.banner-line { fill: none; stroke: #65d4c1; stroke-width: 2; }
+.banner-chart circle { fill: #a5eadb; }
+.month-button { position: absolute; right: 20px; top: 40px; height: 38px; border-radius: 8px; background: #fff; color: #173b37; padding: 0 13px; display: flex; align-items: center; gap: 9px; font-size: 11px; font-weight: 700; z-index: 2; cursor: pointer; }
+.month-button i { font-size: 12px; }
+.month-button select { appearance: none; -webkit-appearance: none; border: 0; background: transparent; color: inherit; font: inherit; padding: 0; cursor: pointer; }
+
+/* ---------- Summary cards ---------- */
+.summary-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-top: 14px; }
+.summary-card { height: 120px; }
+.metric-change { font-size: 10px; margin-top: 8px; }
+.metric-change i { font-size: 9px; }
+
+/* ---------- Analytics ---------- */
+.analytics-grid { display: grid; grid-template-columns: 1.42fr 1fr; gap: 13px; margin-top: 14px; }
+.cashflow-panel, .category-panel { height: 244px; }
+.cashflow-chart { height: 171px; margin-top: 7px; }
+.category-content { display: flex; align-items: center; gap: 14px; height: 174px; }
+.doughnut-wrap { width: 43%; height: 154px; position: relative; flex: 0 0 43%; }
+.doughnut-wrap p-chart { display: block; width: 100%; height: 100%; }
+.doughnut-center { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; pointer-events: none; }
+.doughnut-center strong { font-size: 20px; letter-spacing: -.5px; }
+.doughnut-center span { font-size: 10px; color: var(--caption); }
+.category-legend { flex: 1; display: grid; gap: 12px; }
+.category-row, .category-name { display: flex; align-items: center; }
+.category-row { justify-content: space-between; gap: 8px; font-size: 11px; }
+.category-name { gap: 7px; color: var(--muted); white-space: nowrap; }
+.category-name i { width: 8px; height: 8px; border-radius: 2px; display: inline-block; }
+.category-row strong { font-size: 11px; }
+
+/* ---------- Goals and transactions ---------- */
+.bottom-grid { display: grid; grid-template-columns: 1fr 1.68fr; gap: 13px; margin-top: 14px; }
+.goals-panel, .transactions-panel { min-height: 210px; }
+.text-link { font-size: 10px; }
+.text-link i { font-size: 9px; }
+.goals-list { display: grid; gap: 15px; margin-top: 17px; }
+.goal-row { display: flex; align-items: center; gap: 9px; }
+.goal-icon, .transaction-icon { width: 31px; height: 31px; border-radius: 9px; display: grid; place-items: center; flex: 0 0 auto; font-size: 13px; }
+.goal-info { min-width: 0; flex: 1; }
+.goal-title { display: flex; justify-content: space-between; font-size: 11px; margin-bottom: 6px; }
+.goal-title b { color: var(--teal-ink); font-weight: 700; }
+.progress-track { height: 7px; }
+.goal-info small { display: block; font-size: 10px; color: var(--caption); margin-top: 5px; }
+.transaction-list { display: grid; gap: 8px; margin-top: 10px; }
+.transaction-row { display: flex; align-items: center; gap: 9px; min-width: 0; }
+.transaction-icon { width: 28px; height: 28px; }
+.transaction-icon.transport { background: var(--info-soft); color: var(--info-ink); }
+.transaction-info { display: grid; gap: 2px; min-width: 0; flex: 1; }
+.transaction-info strong { font-size: 11px; }
+.transaction-info small { font-size: 10px; color: var(--caption); }
+.transaction-amount { font-size: 11px; color: var(--bad); white-space: nowrap; }
+.transaction-amount.income-text { color: var(--good); }
+
+/* ---------- Dark theme (Dashboard · Dark.png) ---------- */
+:host-context(.dark-theme) .welcome-banner { background: linear-gradient(100deg, #1c6a5e, #174d45); }
+:host-context(.dark-theme) .month-button { background: #1b544b; color: #fff; }
+
+@media (max-width: 1100px) {
+  .analytics-grid { grid-template-columns: 1.2fr 1fr; }
+  .category-content { gap: 4px; }
+  .category-name { font-size: 9px; }
+  .bottom-grid { grid-template-columns: 1fr 1.4fr; }
+}
+
+@media (max-width: 820px) {
+  .summary-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .analytics-grid, .bottom-grid { grid-template-columns: 1fr; }
+  .cashflow-panel, .category-panel { height: auto; min-height: 230px; }
+  .category-content { max-width: 500px; }
+  .banner-chart { right: 90px; width: 45%; }
+}
+
+/* Dashboard · Mobile.png */
+@media (max-width: 640px) {
+  .welcome-banner { height: auto; min-height: 118px; padding: 18px 16px; align-items: flex-start; }
+  .wide-copy, .banner-chart, .month-button { display: none; }
+  .narrow-copy { display: inline; }
+  .welcome-copy h1 { font-size: 24px; }
+  .welcome-copy p { font-size: 12px; }
+  .summary-grid { gap: 10px; margin-top: 12px; }
+  .summary-card { height: 124px; padding: 12px; }
+  .metric-value { font-size: 22px; }
+  .analytics-grid, .bottom-grid { gap: 10px; margin-top: 10px; }
+  .panel { padding: 14px; }
+  .category-content { gap: 0; }
+  .doughnut-wrap { width: 42%; flex-basis: 42%; }
+  .category-legend { gap: 9px; }
+  .category-row { font-size: 10px; }
+}

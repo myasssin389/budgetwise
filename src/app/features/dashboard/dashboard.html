@@ -1,0 +1,101 @@
+<section class="welcome-banner">
+  <div class="welcome-copy">
+    <div class="eyebrow"><span class="live-dot"></span>{{ monthName() | uppercase }} / <span class="wide-copy">MONTHLY OVERVIEW</span><span class="narrow-copy">OVERVIEW</span></div>
+    <h1>Good morning, {{ firstName() }}.</h1>
+    <p><span class="wide-copy">Here’s where your money stands this month.</span><span class="narrow-copy">See where your money went this month.</span></p>
+  </div>
+  <div class="banner-chart" aria-hidden="true">
+    <svg viewBox="0 0 470 120" preserveAspectRatio="none"><path class="banner-area" d="M0 110 L65 110 L112 82 L160 88 L219 51 L264 58 L328 18 L378 0 L470 -14 L470 120 L0 120 Z"/><path class="banner-line" d="M0 110 L65 110 L112 82 L160 88 L219 51 L264 58 L328 18 L378 0 L470 -14"/><circle cx="378" cy="0" r="4"/></svg>
+  </div>
+  <label class="month-button">
+    <i class="pi pi-calendar"></i>
+    <select aria-label="Month" (change)="setMonth($event)">
+      @for (month of store.months(); track month) {
+        <option [value]="month" [selected]="month === store.activeMonth()">{{ monthLabel(month) }}</option>
+      }
+    </select>
+  </label>
+</section>
+
+<section class="summary-grid" aria-label="Monthly financial summary">
+  <article class="summary-card">
+    <div class="summary-top"><span>Total income</span><span class="metric-icon tone-teal"><i class="pi pi-chart-line"></i></span></div>
+    <strong class="metric-value">{{ money(summary().income) }}</strong>
+    <div class="metric-change good"><i class="pi {{ summary().incomeTrend.up ? 'pi-arrow-up' : 'pi-arrow-down' }}"></i><b>{{ summary().incomeTrend.text }}</b><span>vs. last month</span></div>
+  </article>
+  <article class="summary-card">
+    <div class="summary-top"><span>Total expenses</span><span class="metric-icon tone-red"><i class="pi pi-chart-line"></i></span></div>
+    <strong class="metric-value">{{ money(summary().expenses) }}</strong>
+    <div class="metric-change bad"><i class="pi {{ summary().expensesTrend.up ? 'pi-arrow-up' : 'pi-arrow-down' }}"></i><b>{{ summary().expensesTrend.text }}</b><span>vs. last month</span></div>
+  </article>
+  <article class="summary-card">
+    <div class="summary-top"><span>Balance</span><span class="metric-icon tone-blue"><i class="pi pi-wallet"></i></span></div>
+    <strong class="metric-value">{{ money(summary().balance) }}</strong>
+    <div class="metric-change blue"><i class="pi {{ summary().balanceTrend.up ? 'pi-arrow-up' : 'pi-arrow-down' }}"></i><b>{{ summary().balanceTrend.text }}</b><span>vs. last month</span></div>
+  </article>
+  <article class="summary-card">
+    <div class="summary-top"><span>Savings</span><span class="metric-icon tone-amber"><i class="pi pi-bullseye"></i></span></div>
+    <strong class="metric-value">{{ money(summary().savings) }}</strong>
+    <div class="metric-change neutral"><b>{{ summary().shareOfTarget }}</b><span>of your goal target</span></div>
+  </article>
+</section>
+
+<section class="analytics-grid">
+  <article class="panel cashflow-panel">
+    <div class="panel-heading">
+      <div><h2>Income vs. expenses</h2><p>Cash flow over the last 6 months</p></div>
+      <div class="chart-legend"><span><i class="legend-income"></i>Income</span><span><i class="legend-expenses"></i>Expenses</span></div>
+    </div>
+    <div class="cashflow-chart"><p-chart type="bar" [data]="cashFlowData()" [options]="cashFlowOptions()" /></div>
+  </article>
+  <article class="panel category-panel">
+    <div class="panel-heading"><div><h2>Expenses by category</h2><p>Share of spending in {{ monthShort() }}</p></div></div>
+    <div class="category-content">
+      <div class="doughnut-wrap">
+        <p-chart type="doughnut" [data]="categoryData()" [options]="categoryOptions" />
+        <div class="doughnut-center"><strong>{{ money(summary().expenses, false) }}</strong><span>Total spent</span></div>
+      </div>
+      <div class="category-legend">
+        @for (category of categories(); track category.category) {
+          <div class="category-row"><span class="category-name"><i [style.background]="categoryColor(category.category)"></i>{{ category.category }}</span><strong>{{ money(category.amount, false) }}</strong></div>
+        } @empty {
+          <p class="panel-empty">No spending in {{ monthShort() }} yet.</p>
+        }
+      </div>
+    </div>
+  </article>
+</section>
+
+<section class="bottom-grid">
+  <article class="panel goals-panel">
+    <div class="panel-heading"><div><h2>Savings goals</h2><p>A little closer every month</p></div><a class="text-link" routerLink="/goals">View goals <i class="pi pi-arrow-right"></i></a></div>
+    <div class="goals-list">
+      @for (goal of goals(); track goal.id) {
+        <div class="goal-row">
+          <span class="goal-icon tone-{{ goal.tone }}"><i class="{{ goal.icon }}"></i></span>
+          <div class="goal-info">
+            <div class="goal-title"><strong>{{ goal.title }}</strong><b>{{ goal.pct }}%</b></div>
+            <div class="progress-track"><span class="{{ goal.tone === 'teal' ? '' : goal.tone + '-progress' }}" [style.width.%]="goal.pct"></span></div>
+            <small>{{ money(goal.saved, false) }} / {{ money(goal.target, false) }}</small>
+          </div>
+        </div>
+      } @empty {
+        <p class="panel-empty">No goals yet. <a class="text-link" routerLink="/goals">Add one</a> and track it here.</p>
+      }
+    </div>
+  </article>
+  <article class="panel transactions-panel">
+    <div class="panel-heading"><div><h2>Recent transactions</h2><p>Your latest activity</p></div><a class="text-link" routerLink="/expenses">View expenses <i class="pi pi-arrow-right"></i></a></div>
+    <div class="transaction-list">
+      @for (transaction of transactions(); track transaction.id) {
+        <div class="transaction-row">
+          <span class="transaction-icon {{ transactionTone(transaction) }}"><i class="pi {{ transaction.kind === 'income' ? 'pi-chart-line' : 'pi-receipt' }}"></i></span>
+          <div class="transaction-info"><strong>{{ transaction.name }}</strong><small>{{ transaction.detail }}</small></div>
+          <b class="transaction-amount" [class.income-text]="transaction.kind === 'income'">{{ signed(transaction.amount) }}</b>
+        </div>
+      } @empty {
+        <p class="panel-empty">No transactions yet. <a class="text-link" routerLink="/expenses">Add an expense</a> to get started.</p>
+      }
+    </div>
+  </article>
+</section>

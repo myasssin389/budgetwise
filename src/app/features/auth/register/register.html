@@ -1,0 +1,42 @@
+<section class="auth-card">
+  <div class="page-eyebrow">Get started</div>
+  <h1>Create your account</h1>
+  <p>Start tracking your money in one place.</p>
+
+  <form class="auth-form" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+    @if (formError()) {
+      <div class="alert alert-error" role="alert"><i class="pi pi-exclamation-triangle"></i><span>{{ formError() }}</span></div>
+    }
+    <div class="field">
+      <label for="register-name">Full name</label>
+      <input pInputText id="register-name" formControlName="name" placeholder="Alex Morgan" autocomplete="name" />
+      @if (nameError(); as message) {
+        <span class="field-error">{{ message }}</span>
+      }
+    </div>
+    <div class="field">
+      <label for="register-email">Email address</label>
+      <input pInputText id="register-email" type="email" formControlName="email" placeholder="you@example.com" autocomplete="email" />
+      @if (emailError(); as message) {
+        <span class="field-error">{{ message }}</span>
+      }
+    </div>
+    <div class="field">
+      <label for="register-password">Password</label>
+      <div class="affix-field has-suffix">
+        <input pInputText id="register-password" [type]="showPassword() ? 'text' : 'password'" formControlName="password" placeholder="At least 8 characters" autocomplete="new-password" />
+        <button type="button" class="affix-action" (click)="showPassword.set(!showPassword())" [attr.aria-label]="showPassword() ? 'Hide password' : 'Show password'" [attr.aria-pressed]="showPassword()">
+          <i [class]="showPassword() ? 'pi pi-eye-slash' : 'pi pi-eye'"></i>
+        </button>
+      </div>
+      @if (passwordError(); as message) {
+        <span class="field-error">{{ message }}</span>
+      } @else {
+        <span class="field-hint">Use at least 8 characters, including a number and a symbol.</span>
+      }
+    </div>
+    <button type="submit" class="btn btn-primary" [disabled]="pending()">{{ pending() ? 'Creating account…' : 'Create account' }}</button>
+  </form>
+
+  <p class="auth-alt">Already have an account? <a routerLink="/login">Log in</a></p>
+</section>

@@ -1,0 +1,70 @@
+<p-dialog [(visible)]="show" (visibleChange)="onVisibleChange($event)" [modal]="true" [draggable]="false" [resizable]="false" [closeOnEscape]="!saving()" [closable]="!saving()" styleClass="app-dialog" maskStyleClass="app-dialog-mask" [breakpoints]="{ '640px': '100vw' }">
+  <ng-template #header>
+    <div>
+      <h2 class="dialog-title">{{ expense() ? 'Edit expense' : 'Add expense' }}</h2>
+      <p class="dialog-subtitle">{{ expense() ? 'Update the details for this expense.' : 'Record a purchase or a recurring payment.' }}</p>
+    </div>
+  </ng-template>
+
+  <form class="form" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+    <div class="field">
+      <label for="expense-name">Expense name</label>
+      <input pInputText id="expense-name" formControlName="name" placeholder="e.g. Groceries" autocomplete="off" />
+      @if (error('name'); as message) {
+        <span class="field-error">{{ message }}</span>
+      }
+    </div>
+
+    <div class="field-row">
+      <div class="field">
+        <label for="expense-amount">Amount (USD)</label>
+        <div class="affix-field">
+          <span class="prefix">$</span>
+          <input pInputText id="expense-amount" formControlName="amount" placeholder="0.00" inputmode="decimal" autocomplete="off" />
+        </div>
+        @if (error('amount'); as message) {
+          <span class="field-error">{{ message }}</span>
+        }
+      </div>
+      <div class="field">
+        <label for="expense-date">Date</label>
+        <p-datepicker inputId="expense-date" formControlName="date" [showIcon]="true" dateFormat="M d, yy" [readonlyInput]="true" [defaultDate]="pickerMonth()" appendTo="body" panelStyleClass="datepicker-overlay" />
+        @if (error('date'); as message) {
+          <span class="field-error">{{ message }}</span>
+        }
+      </div>
+    </div>
+
+    <div class="field">
+      <label for="expense-category">Category</label>
+      <p-select inputId="expense-category" formControlName="category" [options]="categories()" optionLabel="label" optionValue="value" placeholder="Choose a category" appendTo="body" panelStyleClass="select-overlay" />
+      @if (error('category'); as message) {
+        <span class="field-error">{{ message }}</span>
+      }
+    </div>
+
+    <div class="toggle-row">
+      <div>
+        <strong>Recurring expense</strong>
+        <span>Repeat this expense on a schedule.</span>
+      </div>
+      <p-toggleswitch inputId="expense-recurring" formControlName="recurring" />
+    </div>
+
+    @if (recurring()) {
+      <div class="field">
+        <label for="expense-frequency">Frequency</label>
+        <p-select inputId="expense-frequency" formControlName="frequency" [options]="frequencies" appendTo="body" panelStyleClass="select-overlay" />
+      </div>
+    }
+
+    @if (serverError()) {
+      <div class="alert alert-error" role="alert"><i class="pi pi-exclamation-triangle"></i><span>{{ serverError() }}</span></div>
+    }
+  </form>
+
+  <ng-template #footer>
+    <button type="button" class="btn btn-outline btn-sm" (click)="close()" [disabled]="saving()">Cancel</button>
+    <button type="button" class="btn btn-primary btn-sm" (click)="submit()" [disabled]="saving()">{{ expense() ? 'Save changes' : 'Add expense' }}</button>
+  </ng-template>
+</p-dialog>

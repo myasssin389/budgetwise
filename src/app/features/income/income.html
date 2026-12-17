@@ -1,0 +1,65 @@
+<app-page-header title="Income" subtitle="Track where your money comes from.">
+  <button type="button" class="btn btn-primary" (click)="editor.set(null)"><i class="pi pi-plus"></i>Add income</button>
+</app-page-header>
+
+<section class="stat-grid" aria-label="Income summary">
+  <app-stat-card label="Total income" [value]="money(stats().total)" [hint]="'vs. ' + stats().previousLabel" [trendIcon]="stats().trendUp ? 'pi-arrow-up' : 'pi-arrow-down'" [trendText]="stats().trend" trendTone="teal" icon="pi pi-arrow-up-right" />
+  <app-stat-card label="Largest source" [value]="stats().largestSource || '—'" [hint]="stats().largestShare + ' of income'" icon="pi pi-briefcase" />
+  <app-stat-card label="Average per month" [value]="money(stats().average)" [hint]="averageHint()" hintTone="text-muted" icon="pi pi-calendar" tone="blue" />
+</section>
+
+<div class="filter-bar">
+  <div class="search-field">
+    <i class="pi pi-search"></i>
+    <input pInputText type="text" placeholder="Search income sources" aria-label="Search income sources" [ngModel]="search()" (ngModelChange)="setSearch($event)" />
+  </div>
+  <div class="icon-select">
+    <i class="pi pi-calendar"></i>
+    <p-select [options]="monthOptions()" [ngModel]="store.activeMonth()" (ngModelChange)="setMonth($event)" appendTo="body" panelStyleClass="select-overlay" aria-label="Month" />
+  </div>
+</div>
+
+<section class="table-card" aria-label="Income">
+  @if (paged().length) {
+    <div class="table-scroll">
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">Source</th>
+            <th scope="col">Date</th>
+            <th scope="col">Amount</th>
+            <th scope="col" class="actions-head">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (income of paged(); track income.id) {
+            <tr>
+              <td>{{ income.name }}</td>
+              <td>{{ parseDate(income.date) | date: 'MMM d, y' }}</td>
+              <td class="amount text-teal">{{ signedMoney(income.amount) }}</td>
+              <td class="actions">
+                <button type="button" class="icon-btn mint" aria-label="Edit {{ income.name }}" (click)="editor.set(income)"><i class="pi pi-pencil"></i></button>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+    <app-table-footer [page]="page()" [total]="filtered().length" [pageSize]="PAGE_SIZE" (pageChange)="page.set($event)" />
+  } @else {
+    <div class="empty-state">
+      <span class="icon-badge tone-teal"><i class="pi pi-inbox"></i></span>
+      @if (untouched()) {
+        <h3>No income yet</h3>
+        <p>Add the money you received to start tracking it.</p>
+        <button type="button" class="btn btn-primary btn-sm" (click)="editor.set(null)"><i class="pi pi-plus"></i>Add income</button>
+      } @else {
+        <h3>No income found</h3>
+        <p>Try changing your search or filters.</p>
+        <button type="button" class="btn btn-soft btn-sm" (click)="clearFilters()">Clear filters</button>
+      }
+    </div>
+  }
+</section>
+
+<app-income-dialog [visible]="editor() !== undefined" [income]="editor() ?? null" [saving]="saving()" [serverError]="saveError()" (closed)="editor.set(undefined)" (saved)="save($event)" />

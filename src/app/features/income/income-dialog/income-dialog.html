@@ -1,0 +1,47 @@
+<p-dialog [(visible)]="show" (visibleChange)="onVisibleChange($event)" [modal]="true" [draggable]="false" [resizable]="false" [closeOnEscape]="!saving()" [closable]="!saving()" styleClass="app-dialog" maskStyleClass="app-dialog-mask" [breakpoints]="{ '640px': '100vw' }">
+  <ng-template #header>
+    <div>
+      <h2 class="dialog-title">{{ income() ? 'Edit income' : 'Add income' }}</h2>
+      <p class="dialog-subtitle">{{ income() ? 'Update this income source.' : 'Record money you’ve received.' }}</p>
+    </div>
+  </ng-template>
+
+  <form class="form" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+    <div class="field">
+      <label for="income-name">Source name</label>
+      <input pInputText id="income-name" formControlName="name" placeholder="e.g. Payroll" autocomplete="off" />
+      @if (error('name'); as message) {
+        <span class="field-error">{{ message }}</span>
+      }
+    </div>
+
+    <div class="field-row">
+      <div class="field">
+        <label for="income-amount">Amount (USD)</label>
+        <div class="affix-field">
+          <span class="prefix">$</span>
+          <input pInputText id="income-amount" formControlName="amount" placeholder="0.00" inputmode="decimal" autocomplete="off" />
+        </div>
+        @if (error('amount'); as message) {
+          <span class="field-error">{{ message }}</span>
+        }
+      </div>
+      <div class="field">
+        <label for="income-date">Date</label>
+        <p-datepicker inputId="income-date" formControlName="date" [showIcon]="true" dateFormat="M d, yy" [readonlyInput]="true" [defaultDate]="pickerMonth()" appendTo="body" panelStyleClass="datepicker-overlay" />
+        @if (error('date'); as message) {
+          <span class="field-error">{{ message }}</span>
+        }
+      </div>
+    </div>
+
+    @if (serverError()) {
+      <div class="alert alert-error" role="alert"><i class="pi pi-exclamation-triangle"></i><span>{{ serverError() }}</span></div>
+    }
+  </form>
+
+  <ng-template #footer>
+    <button type="button" class="btn btn-outline btn-sm" (click)="close()" [disabled]="saving()">Cancel</button>
+    <button type="button" class="btn btn-primary btn-sm" (click)="submit()" [disabled]="saving()">{{ income() ? 'Save changes' : 'Add income' }}</button>
+  </ng-template>
+</p-dialog>

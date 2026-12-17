@@ -1,0 +1,28 @@
+.auth { display: flex; min-height: 100vh; background: var(--canvas); }
+.auth-aside { width: 40%; flex: 0 0 40%; display: flex; flex-direction: column; padding: 36px 44px 32px; background: var(--teal-dark); color: #fff; }
+.brand { display: flex; align-items: center; gap: 12px; color: #fff; font-size: 24px; font-weight: 750; letter-spacing: -.6px; text-decoration: none; }
+.brand-mark { width: 36px; height: 36px; border-radius: 10px; background: #1c9a8c; display: grid; place-items: center; font-size: 16px; }
+.auth-pitch { margin-top: 74px; }
+.auth-eyebrow { font-size: 11px; font-weight: 800; letter-spacing: .8px; text-transform: uppercase; color: #9fd9cc; }
+.auth-pitch h1 { font-size: 48px; line-height: 1.1; letter-spacing: -1.4px; font-weight: 750; margin: 14px 0 16px; }
+.auth-pitch p { font-size: 15px; line-height: 1.45; color: #bfd6d0; max-width: 470px; }
+
+.snapshot { margin-top: auto; border: 1px solid rgba(190, 230, 220, .22); background: rgba(255, 255, 255, .05); border-radius: 12px; padding: 18px 20px 20px; }
+.snapshot-head { display: flex; justify-content: space-between; font-size: 10.5px; font-weight: 800; letter-spacing: .7px; text-transform: uppercase; color: #bfe3d8; }
+.snapshot-body { display: flex; align-items: flex-end; justify-content: space-between; gap: 20px; margin-top: 14px; }
+.snapshot-balance span { display: block; font-size: 12px; color: #bfd6d0; }
+.snapshot-balance strong { display: block; font-size: 30px; font-weight: 750; letter-spacing: -.8px; margin-top: 4px; }
+.snapshot-chart { width: 200px; height: 64px; flex: 0 0 auto; }
+.snapshot-area { fill: rgba(101, 212, 193, .22); }
+.snapshot-line { fill: none; stroke: #65d4c1; stroke-width: 2; stroke-linejoin: round; }
+.snapshot-tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 16px; }
+.snapshot-tiles div { background: rgba(10, 45, 40, .35); border-radius: 8px; padding: 10px 12px; }
+.snapshot-tiles span { display: block; font-size: 11px; color: #bfd6d0; }
+.snapshot-tiles b { display: block; font-size: 15px; font-weight: 750; margin-top: 2px; }
+.auth-foot { margin-top: 28px; font-size: 9px; font-weight: 800; letter-spacing: .1px; color: #9fc3b9; }
+
+.auth-main { flex: 1; display: grid; place-items: center; padding: 40px 24px; }
+
+@media (max-width: 960px) {
+  .auth-aside { display: none; }
+}

@@ -1,0 +1,62 @@
+<app-page-header title="Goals" subtitle="Plan what you’re saving for and track your progress.">
+  <button type="button" class="btn btn-primary" (click)="creating.set(true)"><i class="pi pi-plus"></i>Add goal</button>
+</app-page-header>
+
+<section class="stat-grid" aria-label="Goals summary">
+  <app-stat-card label="Total saved" [value]="money(stats().totalSaved)" [hint]="'Across ' + stats().goals + ' active goals'" icon="pi pi-wallet" />
+  <app-stat-card label="Combined target" [value]="money(stats().target)" [hint]="stats().funded + ' funded overall'" icon="pi pi-bullseye" />
+  <app-stat-card label="Next deadline" [value]="nextDeadline()" [hint]="stats().nextDeadline?.title ?? 'Add a deadline to a goal'" hintTone="text-blue" icon="pi pi-calendar" tone="blue" />
+</section>
+
+<div class="section-heading">
+  <div>
+    <h2>Active goals</h2>
+    <p>Make a contribution whenever you’re ready.</p>
+  </div>
+</div>
+
+@if (goals().length) {
+  <section class="cards-grid" aria-label="Active goals">
+    @for (goal of goals(); track goal.id) {
+      <article class="panel goal-card">
+        <header class="goal-head">
+          <span class="icon-badge tone-{{ goal.tone }}"><i class="{{ goal.icon }}"></i></span>
+          <div class="goal-title">
+            <h3>{{ goal.title }}</h3>
+            <p>{{ goal.targetDate ? 'Due ' + (parseDate(goal.targetDate) | date: 'MMM d, y') : 'No deadline' }}</p>
+          </div>
+          <div class="ring-wrap">
+            <svg class="goal-ring" viewBox="0 0 80 80" role="img" [attr.aria-label]="goal.pct + '% saved'">
+              <circle class="ring-track" cx="40" cy="40" r="34" pathLength="100" />
+              <circle class="ring-value tone-{{ goal.tone }}" cx="40" cy="40" r="34" pathLength="100" [style.stroke-dasharray]="goal.pct + ' 100'" />
+            </svg>
+            <b>{{ goal.pct }}%</b>
+          </div>
+        </header>
+        <dl class="goal-figures">
+          <div>
+            <dt>Saved</dt>
+            <dd>{{ money(goal.saved) }}</dd>
+          </div>
+          <div class="align-right">
+            <dt>Target</dt>
+            <dd>{{ money(goal.target) }}</dd>
+          </div>
+        </dl>
+        <button type="button" class="btn btn-outline btn-sm" (click)="contributing.set(goal)"><i class="pi pi-plus"></i>Add contribution</button>
+      </article>
+    }
+  </section>
+} @else {
+  <section class="table-card" aria-label="Active goals">
+    <div class="empty-state">
+      <span class="icon-badge tone-teal"><i class="pi pi-bullseye"></i></span>
+      <h3>No goals yet</h3>
+      <p>Add a goal to start saving toward something that matters.</p>
+      <button type="button" class="btn btn-primary btn-sm" (click)="creating.set(true)"><i class="pi pi-plus"></i>Add goal</button>
+    </div>
+  </section>
+}
+
+<app-goal-dialog [visible]="creating()" [saving]="saving()" [serverError]="saveError()" (closed)="creating.set(false)" (created)="create($event)" />
+<app-contribution-dialog [visible]="contributing() !== null" [goal]="contributing()" [saving]="saving()" [serverError]="saveError()" (closed)="contributing.set(null)" (added)="contribute($event)" />

@@ -1,0 +1,70 @@
+<div class="app-shell">
+  <aside class="sidebar">
+    <a class="brand" routerLink="/dashboard">
+      <span class="brand-mark"><i class="pi pi-chart-line"></i></span>
+      <span>BudgetWise</span>
+    </a>
+
+    <div class="nav-caption">WORKSPACE</div>
+    <nav class="main-nav" aria-label="Main navigation">
+      @for (item of navigation; track item.path) {
+        <a class="nav-item" [routerLink]="item.path" routerLinkActive="active">
+          <i class="{{ item.icon }}"></i><span>{{ item.label }}</span>
+        </a>
+      }
+    </nav>
+
+    <div class="sidebar-bottom">
+      <div class="workspace-card">
+        <i class="pi pi-sparkles"></i>
+        <strong>Personal workspace</strong>
+        <span>USD · US Dollar</span>
+      </div>
+      <div class="sidebar-foot">BUDGETWISE&nbsp; / &nbsp;PERSONAL FINANCE</div>
+    </div>
+  </aside>
+
+  <main class="main-area">
+    <header class="mobile-bar">
+      <a class="brand" routerLink="/dashboard">
+        <span class="brand-mark"><i class="pi pi-chart-line"></i></span>
+        <span>BudgetWise</span>
+      </a>
+      <div class="profile-avatar" [title]="userName()">{{ initials() }}</div>
+    </header>
+
+    <header class="topbar">
+      <div class="breadcrumbs"><span>Workspace</span><i class="pi pi-angle-right"></i><strong>{{ pageTitle() }}</strong></div>
+      <div class="topbar-actions">
+        <button type="button" class="theme-toggle" aria-label="Toggle color theme" (click)="theme.toggle()"><i class="{{ theme.darkMode() ? 'pi pi-sun' : 'pi pi-moon' }}"></i></button>
+        <div class="profile-avatar" [title]="userName()">{{ initials() }}</div>
+        <div class="profile-copy"><strong>{{ userName() }}</strong><span>Personal account</span></div>
+        <button type="button" class="logout-button" (click)="logout()"><i class="pi pi-sign-out"></i><span>Log out</span></button>
+      </div>
+    </header>
+
+    <section class="page">
+      @if (store.status() === 'error') {
+        <div class="panel state-panel" role="alert">
+          <span class="icon-badge tone-red"><i class="pi pi-exclamation-triangle"></i></span>
+          <h1>We couldn’t load your data</h1>
+          <p>Check that the API is running, then try again.</p>
+          <button type="button" class="btn btn-primary btn-sm" (click)="retry()"><i class="pi pi-refresh"></i>Retry</button>
+        </div>
+      } @else {
+        <router-outlet />
+      }
+      <footer class="page-footer">© {{ year }} BudgetWise <span>Made for a clearer view of your money.</span></footer>
+    </section>
+
+    <nav class="tabbar" aria-label="Main navigation">
+      @for (item of navigation; track item.path) {
+        <a class="tab-item" [routerLink]="item.path" routerLinkActive="active">
+          <i class="{{ item.icon }}"></i><span>{{ item.mobileLabel }}</span>
+        </a>
+      }
+    </nav>
+
+    <p-toast position="top-right" styleClass="app-toast" />
+  </main>
+</div>
